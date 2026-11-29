@@ -1,12 +1,12 @@
-"""English / Hindi / Sanskrit translation API for Hugging Face Spaces.
+"""English + Indic translation API for Hugging Face Spaces.
 
 POST /translate  {text, source, target}  ->  {translation, romanized}
-source/target: "en", "hi" or "sa"
+source/target: en, hi, sa, bn, pa, ne, ta
 
 Uses IndicTrans2 (distilled 200M) by default. To switch English->Sanskrit to
 your fine-tuned model, set the MODEL_EN_SA variable in the Space settings to
-its Hugging Face repo id; English->Hindi keeps using MODEL_EN_INDIC.
-Hindi <-> Sanskrit goes through English.
+its Hugging Face repo id; the other languages keep using MODEL_EN_INDIC.
+Between two Indic languages, text goes through English.
 """
 import os
 import threading
@@ -28,13 +28,31 @@ from indic_transliteration.sanscript import transliterate
 
 EN_INDIC = os.getenv("MODEL_EN_INDIC", "ai4bharat/indictrans2-en-indic-dist-200M")
 INDIC_EN = os.getenv("MODEL_INDIC_EN", os.getenv("MODEL_SA_EN", "ai4bharat/indictrans2-indic-en-dist-200M"))
-MODELS = {  # direction -> model repo; directions sharing a repo share one loaded copy
-    ("en", "sa"): os.getenv("MODEL_EN_SA", EN_INDIC),
-    ("en", "hi"): EN_INDIC,
-    ("sa", "en"): INDIC_EN,
-    ("hi", "en"): INDIC_EN,
+LANG_CODES = {
+    "en": "eng_Latn",
+    "hi": "hin_Deva",
+    "sa": "san_Deva",
+    "bn": "ben_Beng",
+    "pa": "pan_Guru",
+    "ne": "npi_Deva",
+    "ta": "tam_Taml",
 }
-LANG_CODES = {"en": "eng_Latn", "hi": "hin_Deva", "sa": "san_Deva"}
+MODELS = {}  # direction -> model repo; directions sharing a repo share one loaded copy
+for _l in LANG_CODES:
+    if _l != "en":
+        MODELS[("en", _l)] = EN_INDIC
+        MODELS[(_l, "en")] = INDIC_EN
+MODELS[("en", "sa")] = os.getenv("MODEL_EN_SA", EN_INDIC)
+
+# Script of each language's output, for the romanized line (IAST)
+SCRIPTS = {
+    "hi": sanscript.DEVANAGARI,
+    "sa": sanscript.DEVANAGARI,
+    "ne": sanscript.DEVANAGARI,
+    "bn": sanscript.BENGALI,
+    "pa": sanscript.GURMUKHI,
+    "ta": sanscript.TAMIL,
+}
 HF_TOKEN = os.getenv("HF_TOKEN")  # needed if the model repo is gated
 ALLOWED_ORIGINS = [
     o.strip()
@@ -51,7 +69,7 @@ NUM_BEAMS = int(os.getenv("NUM_BEAMS", "3"))
 torch.set_num_threads(int(os.getenv("TORCH_THREADS", "2")))
 torch.set_num_interop_threads(1)
 
-app = FastAPI(title="English / Hindi / Sanskrit translation API")
+app = FastAPI(title="English + Indic translation API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -94,7 +112,7 @@ def translate_lines(lines, src, tgt):
 def translate_any(lines, src, tgt):
     if (src, tgt) in MODELS:
         return translate_lines(lines, src, tgt)
-    # Hindi <-> Sanskrit: pivot through English
+    # Indic <-> Indic: pivot through English
     return translate_lines(translate_lines(lines, src, "en"), "en", tgt)
 
 
@@ -135,8 +153,11 @@ def translate(req: TranslateRequest):
     translation = "\n".join(results)
 
     romanized = ""
-    if req.target in ("sa", "hi"):
-        romanized = transliterate(translation, sanscript.DEVANAGARI, sanscript.IAST)
+    if req.target in SCRIPTS:
+        try:
+            romanized = transliterate(translation, SCRIPTS[req.target], sanscript.IAST)
+        except Exception:
+            romanized = ""
     return {"translation": translation, "romanized": romanized,
             "seconds": round(time.time() - t0, 2)}
 
