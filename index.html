@@ -109,12 +109,35 @@ function mock(text, from, to){
     note: miss ? "Mock engine only knows the sample phrases; other lines are echoed" : "Done (mock engine)"});
 }
 
+// Tamil → ISO 15919 romanization (the server's library treats Tamil letters as Sanskrit sounds)
+var TA_V = {"அ":"a","ஆ":"ā","இ":"i","ஈ":"ī","உ":"u","ஊ":"ū","எ":"e","ஏ":"ē","ஐ":"ai","ஒ":"o","ஓ":"ō","ஔ":"au","ஃ":"ḵ"};
+var TA_C = {"க":"k","ங":"ṅ","ச":"c","ஞ":"ñ","ட":"ṭ","ண":"ṇ","த":"t","ந":"n","ப":"p","ம":"m","ய":"y","ர":"r","ல":"l","வ":"v","ழ":"ḻ","ள":"ḷ","ற":"ṟ","ன":"ṉ","ஜ":"j","ஷ":"ṣ","ஸ":"s","ஹ":"h","ஶ":"ś"};
+var TA_S = {"ா":"ā","ி":"i","ீ":"ī","ு":"u","ூ":"ū","ெ":"e","ே":"ē","ை":"ai","ொ":"o","ோ":"ō","ௌ":"au"};
+function tamilRoman(t){
+  t = t.normalize("NFC"); var out = "";
+  for (var i = 0; i < t.length; i++){
+    var ch = t[i], nx = t[i+1];
+    if (TA_C[ch]){
+      if (nx === "்"){ out += TA_C[ch]; i++; }
+      else if (TA_S[nx]){ out += TA_C[ch] + TA_S[nx]; i++; }
+      else out += TA_C[ch] + "a";
+    } else if (TA_V[ch]) out += TA_V[ch];
+    else if (ch === "ௗ") out += "";
+    else out += ch;
+  }
+  return out;
+}
+
 function remote(text, from, to){
   return fetch(API.replace(/\/$/,"") + "/translate", {
     method:"POST", headers:{"Content-Type":"application/json"},
     body: JSON.stringify({text:text, source:from, target:to})
   }).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json() })
-    .then(function(j){ return {translation:j.translation||"", romanized:(j.romanized||"").replace(/\|\|/g,".").replace(/\|/g,".").replace(/~/g,"ṁ"), note:"Done"} });
+    .then(function(j){
+      var tr = j.translation || "";
+      var rom = to === "ta" ? tamilRoman(tr) : (j.romanized||"").replace(/\|\|/g,".").replace(/\|/g,".").replace(/~/g,"ṁ");
+      return {translation:tr, romanized:rom, note:"Done"};
+    });
 }
 
 function setLang(){
