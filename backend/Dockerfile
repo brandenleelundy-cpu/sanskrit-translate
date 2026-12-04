@@ -1,7 +1,7 @@
 FROM python:3.10-slim
 
 # IndicTransToolkit compiles a small Cython extension
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential git \
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake git libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Hugging Face Spaces run as user 1000

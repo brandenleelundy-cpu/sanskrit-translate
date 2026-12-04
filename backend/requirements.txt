@@ -1,4 +1,5 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
 torch==2.4.1
 transformers==4.46.3
 sentencepiece
@@ -7,3 +8,4 @@ IndicTransToolkit
 indic-transliteration
 fastapi==0.115.5
 uvicorn[standard]==0.32.1
+llama-cpp-python==0.3.19

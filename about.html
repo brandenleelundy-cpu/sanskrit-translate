@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About · Sanskrit &amp; Indian Languages Translator</title>
-<meta name="description" content="A free translator for English, Sanskrit, Hindi, Bengali, Punjabi, Nepali and Tamil, built on the open-source IndicTrans2 model, with romanized output, tips for better translations and a beginner's phrase guide.">
+<title>About · Sanskrit, Indian &amp; Classical Languages Translator</title>
+<meta name="description" content="A free translator for English, Sanskrit, Hindi, Bengali, Punjabi, Nepali, Tamil, Greek, Latin and Old English, built on the open-source IndicTrans2 model, with romanized output, tips for better translations and a beginner's phrase guide.">
 <style>
 body{margin:0;font:16px/1.65 system-ui,sans-serif;background:#f7f6f3;color:#1f1e1b}
 main{max-width:720px;margin:0 auto;padding:32px 16px 48px}
@@ -26,8 +26,8 @@ footer a{color:inherit}
 <main>
 <p><a href="./">← Back to the translator</a></p>
 <h1>About this translator</h1>
-<p class="lead">A free tool for translating between English, Sanskrit, Hindi, Bengali, Punjabi, Nepali and Tamil, with a
-romanized line under every Indian-language result so you can read it aloud even if you don't read the script.</p>
+<p class="lead">A free tool for translating between English, Sanskrit, Hindi, Bengali, Punjabi, Nepali, Tamil, Greek, Latin
+and Old English, with a romanized line under results in other scripts so you can read them aloud.</p>
 <a class="cta" href="./">Start translating</a>
 
 <h2>Why Sanskrit</h2>
@@ -46,7 +46,15 @@ for the others), and</li>
 <li>a <strong>romanized</strong> version in IAST (the International Alphabet of Sanskrit Transliteration), the system
 scholars use to write Sanskrit in Latin letters.</li>
 </ul>
-<p>Translations to and from English are direct. Between two Indian languages (say Hindi to Tamil) the text goes through English in two steps, so it
+<h3>Greek, Latin and Old English</h3>
+<p><strong>Greek</strong> means Modern Greek. It uses OPUS-MT, a dedicated translation model from the University of
+Helsinki, and comes with a romanized line in the standard Greek system (ELOT 743).</p>
+<p><strong>Latin</strong> and <strong>Old English</strong> have no dedicated translation models, so they're handled by a
+general-purpose open AI model (Qwen 2.5) that has read a great deal of Latin and some Old English. Latin is usually
+serviceable; Old English is <em>experimental</em>: expect modern words to be missing, made up or borrowed, and check
+anything important against a dictionary such as Bosworth–Toller. Both take a few seconds longer than the other
+languages.</p>
+<p>Translations to and from English are direct. Between two other languages (say Hindi to Tamil, or Latin to Sanskrit) the text goes through English in two steps, so it
 takes a little longer and can lose some nuance.</p>
 <p>We're also fine-tuning the model on additional English–Sanskrit text, and switch to the improved version only when it
 scores better than the original on test sentences it has never seen.</p>
@@ -118,8 +126,8 @@ model.</dd>
 
 <h2>Credits</h2>
 <p>Translation model: IndicTrans2 by AI4Bharat (MIT licence). Training data includes AI4Bharat's Bharat Parallel Corpus
-Collection (CC BY 4.0) and the Itihāsa corpus of Rāmāyaṇa and Mahābhārata translations (Apache 2.0). Romanization:
-the open-source <i>indic_transliteration</i> library. The site's source code is on
+Collection (CC BY 4.0) and the Itihāsa corpus of Rāmāyaṇa and Mahābhārata translations (Apache 2.0). Greek: OPUS-MT by the University of Helsinki (CC BY 4.0). Latin and Old English: Qwen 2.5 7B Instruct
+(Apache 2.0), run with llama.cpp. Romanization: the open-source <i>indic_transliteration</i> library. The site's source code is on
 <a href="https://github.com/brandenleelundy-cpu/sanskrit-translate">GitHub</a>.</p>
 
 <footer><a href="./">Translator</a> · <a href="privacy.html">Privacy</a></footer>
